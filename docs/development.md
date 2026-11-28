@@ -12,6 +12,8 @@ yarn dev
 
 `yarn dev` first runs `yarn generate` (`graphql-codegen`) using the remote schema in `codegen.yaml`, then starts Next.js on port **9000**. If schema access is unavailable and `graphql/generated.ts` already matches the code you are working on, `yarn next dev -p 9000` can start the app without regenerating types. `yarn start` runs an existing production build on port **9001**.
 
+Production AirVisual sensor requests require the server-only `AIRVISUAL_API_KEY` environment variable. Set it in Vercel without a `NEXT_PUBLIC_` prefix; local development intentionally skips sensor API requests.
+
 ## Checks
 
 | Command | Purpose | Dependency |
