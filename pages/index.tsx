@@ -18,6 +18,7 @@ import {
   fetchAirVisualIndoorStations,
   fetchAirVisualOutdoorStations,
 } from 'lib/air-pollution-map/api-hooks'
+import { AirVisualApiError } from 'lib/air-pollution-map/api-hooks/airVisualApi'
 import { logger } from 'lib/logger'
 // components
 import { PageImageBanner } from 'components/generic/PageImageBanner'
@@ -165,6 +166,7 @@ export const getStaticProps: GetStaticProps = async ({ locale }) => {
 
   let purpleAirFetchFailed = false
   let openAQFetchFailed = false
+  let airVisualRetryableFailure = false
   const purpleAirStations = isNotDev
     ? await fetchPurpleAirStations().catch(error => {
         purpleAirFetchFailed = true
@@ -181,7 +183,28 @@ export const getStaticProps: GetStaticProps = async ({ locale }) => {
     : []
 
   // adding a isNotDev check to disable api calls locally as it consumes api credits
-  const airVisualOutdoorStations = isNotDev ? await fetchAirVisualOutdoorStations() : []
+  let airVisualOutdoorStations: StationType[] = []
+  if (isNotDev) {
+    try {
+      const result = await fetchAirVisualOutdoorStations()
+      airVisualOutdoorStations = result.stations
+      airVisualRetryableFailure = result.retryableFailure
+
+      if (result.failures.length > 0) {
+        logger.warn(
+          {
+            component: 'air-visual',
+            failedRequests: result.failures.length,
+            failures: result.failures,
+          },
+          'Some AirVisual stations could not be fetched',
+        )
+      }
+    } catch (error) {
+      airVisualRetryableFailure = error instanceof AirVisualApiError && error.retryable
+      logger.error({ component: 'air-visual', err: error }, 'Failed to fetch AirVisual stations')
+    }
+  }
   const airVisualIndoorStations = isNotDev ? await fetchAirVisualIndoorStations() : []
   // const airVisualGlobalRanks = isNotDev ? await fetchAirVisualGlobalStations() : []
 
@@ -202,6 +225,7 @@ export const getStaticProps: GetStaticProps = async ({ locale }) => {
       image: getTranslated(data.image?.node.mediaItemUrl, data.imageMn?.node.mediaItemUrl, locale),
     },
     // Retry sensor APIs sooner after a temporary failure; otherwise revalidate hourly.
-    revalidate: purpleAirFetchFailed || openAQFetchFailed ? 60 : 60 * 60,
+    revalidate:
+      purpleAirFetchFailed || openAQFetchFailed || airVisualRetryableFailure ? 60 : 60 * 60,
   }
 }

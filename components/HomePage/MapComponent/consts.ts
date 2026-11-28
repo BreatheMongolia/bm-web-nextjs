@@ -1,5 +1,3 @@
-export const breatheMonAPI = 'f89cdd19-a896-42ab-aafc-1b372ddc254a'
-
 export const locationsWithSensors = {
   ulaanbaatar: [106.92146, 47.91977],
   arkhangai: [101.4781, 47.4704],
@@ -61,9 +59,9 @@ export const AQIScales = [
   { color: 'brown', value: '300+', text: 'hazardous' },
 ]
 
-export const activeStations = 'v2/stations?city=Ulaanbaatar&state=ulaanbaatar&country=mongolia&key=' + breatheMonAPI
+export const activeStations = 'v2/stations'
 export const airvisualUrl = 'https://api.airvisual.com'
-export const globalRanking = 'v2/city_ranking?key=' + breatheMonAPI
+export const globalRanking = 'v2/city_ranking'
 
 // ------------------------- API access variables ------------------------
 export const pinIndoorStationsAPI = [
